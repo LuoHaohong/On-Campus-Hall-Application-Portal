@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>OHAP - Student Registration</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f7f6; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .reg-card { background: white; padding: 40px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 100%; max-width: 400px; }
+        .reg-card h2 { text-align: center; color: #2f3542; margin-top: 0; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; color: #57606f; font-weight: 600; font-size: 0.9em; }
+        
+        input, select, textarea { 
+            width: 100%; 
+            padding: 10px; 
+            border: 1px solid #ddd; 
+            border-radius: 5px; 
+            box-sizing: border-box; 
+            font-size: 14px;
+        }
+        
+        input:focus { border-color: #2ed573; outline: none; }
+
+        .btn-reg { width: 100%; padding: 12px; background: #2ed573; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; margin-top: 10px; transition: background 0.3s; }
+        .btn-reg:hover { background: #26af5f; }
+        
+        .help-text { font-size: 0.75em; color: #747d8c; margin-top: 5px; line-height: 1.2; }
+        .error-msg { color: #ff4757; font-size: 0.8em; margin-top: 5px; list-style: none; padding: 0; }
+        .alert-error { background: #ffeef0; color: #ff4757; padding: 10px; border-radius: 5px; margin-bottom: 15px; font-size: 0.9em; border: 1px solid #ffd5d9; }
+    </style>
+</head>
+<body>
+
+<div class="reg-card">
+    <h2>Student Registration</h2>
+    
+    {% if error_message %}
+        <div class="alert-error">
+            {{ error_message }}
+        </div>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label>Student ID (Numeric)</label>
+            <input type="text" name="student_id" placeholder="e.g. 20260001" required>
+        </div>
+        
+        {% for field in form %}
+            <div class="form-group">
+                <label>{{ field.label }}</label>
+                {{ field }}
+                
+                {% if field.errors %}
+                    <ul class="error-msg">
+                        {% for error in field.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+
+                {% if field.help_text %}
+                    <div class="help-text">{{ field.help_text }}</div>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        <button type="submit" class="btn-reg">CREATE ACCOUNT</button>
+    </form>
+
+    <p style="text-align: center; margin-top: 15px; font-size: 0.9em;">
+        <a href="{% url 'login' %}" style="color: #1e90ff; text-decoration: none;">Already have an account? Login</a>
+    </p>
+</div>
+
+</body>
+</html>

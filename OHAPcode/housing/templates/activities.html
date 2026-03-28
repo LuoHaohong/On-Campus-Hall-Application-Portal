@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% load custom_filters %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="fw-bold h2 mb-1">Merit Activities</h1>
+            <p class="text-muted">Participate in activities to earn points. Extra time equals extra points!</p>
+        </div>
+        <div class="text-end">
+            <span class="badge bg-white text-dark shadow-sm border px-3 py-2 rounded-3">
+                <i class="fas fa-coins text-warning me-2"></i>Current Activity Points: <strong>{{ student.activity_points }}</strong>
+            </span>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xxl-3 g-4">
+        {% for activity in activities %}
+        <div class="col">
+            <div class="card h-100 border-0 shadow-sm hover-shadow transition" style="border-radius: 16px; overflow: hidden;">
+                <div class="card-header bg-white border-0 pt-4 px-4 pb-0 d-flex justify-content-between align-items-center">
+                    <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill fw-bold">
+                        <i class="fas fa-plus-circle me-1"></i> {{ activity.reward_points }} Base Points
+                    </span>
+                    <small class="text-muted fw-bold">
+                        <i class="far fa-clock me-1"></i>Base: {{ activity.base_hours }}h
+                    </small>
+                </div>
+
+                <div class="card-body p-4 d-flex flex-column">
+                    <h5 class="card-title fw-bold text-dark mb-3">{{ activity.title }}</h5>
+                    <p class="card-text text-secondary small mb-4">
+                        Register, then submit your proof and time. Bonus points are awarded if your time exceeds the base duration.
+                    </p>
+
+                    <div class="mt-auto">
+                        {% with record=user_records|get_item:activity.id %}
+                            
+                            {% if not record %}
+                                <form method="post">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="activity_id" value="{{ activity.id }}">
+                                    <input type="hidden" name="action" value="register">
+                                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold shadow-sm">
+                                        <i class="fas fa-pen-to-square me-2"></i>Register for Activity
+                                    </button>
+                                </form>
+                            
+                            {% else %}
+                                
+                                {% if record.status == 'REGISTERED' %}
+                                    <div class="p-3 border border-warning-subtle rounded-4" style="background-color: #fffdf5;">
+                                        <form method="post" enctype="multipart/form-data">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="activity_id" value="{{ activity.id }}">
+                                            <input type="hidden" name="action" value="submit_proof">
+                                            
+                                            <div class="mb-3">
+                                                <label class="form-label small fw-bold text-dark">Actual Hours Spent:</label>
+                                                <div class="input-group input-group-sm">
+                                                    <span class="input-group-text bg-white"><i class="fas fa-stopwatch text-warning"></i></span>
+                                                    <input type="number" name="hours" class="form-control" 
+                                                           step="0.1" min="0.1" placeholder="e.g. 3.0" required>
+                                                </div>
+                                                <div class="form-text text-muted" style="font-size: 0.75rem;">
+                                                    Time > {{ activity.base_hours }}h earns bonus points!
+                                                </div>
+                                            </div>
+
+                                            <div class="mb-3">
+                                                <label class="form-label small fw-bold text-dark">Upload Proof (Image):</label>
+                                                <input type="file" name="proof_image" class="form-control form-control-sm" accept="image/*" required>
+                                            </div>
+
+                                            <button type="submit" class="btn btn-warning btn-sm w-100 text-white fw-bold py-2 shadow-sm">
+                                                Submit for Review
+                                            </button>
+                                        </form>
+                                    </div>
+
+                                {% elif record.status == 'PENDING' %}
+                                    <div class="bg-info-subtle text-info border border-info-subtle p-3 rounded-4 text-center">
+                                        <i class="fas fa-spinner fa-spin me-2"></i>
+                                        <span class="fw-bold">Pending Review</span>
+                                        <div class="small opacity-75 mt-1">Admin is verifying your proof.</div>
+                                    </div>
+
+                                {% elif record.status == 'COMPLETED' %}
+                                    <div class="bg-success-subtle text-success border border-success-subtle p-3 rounded-4 text-center shadow-sm">
+                                        <i class="fas fa-check-circle me-2 fa-lg"></i>
+                                        <span class="fw-bold">Points Awarded!</span>
+                                        <div class="small opacity-75 mt-1">Verified: {{ record.actual_hours }}h spent.</div>
+                                    </div>
+
+                                {% elif record.status == 'REJECTED' %}
+                                    <div class="bg-danger-subtle text-danger border border-danger-subtle p-3 rounded-4 text-center">
+                                        <i class="fas fa-times-circle me-2"></i>
+                                        <span class="fw-bold">Proof Rejected</span>
+                                        <div class="small opacity-75 mt-1">Please contact the administrator.</div>
+                                    </div>
+                                {% endif %}
+
+                            {% endif %} {% endwith %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <div class="py-5">
+                <i class="fas fa-clipboard-list fa-4x text-light mb-3"></i>
+                <h4 class="text-muted">No activities available right now.</h4>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    .transition { transition: all 0.3s ease; }
+    .hover-shadow:hover { 
+        transform: translateY(-8px); 
+        box-shadow: 0 1.5rem 3rem rgba(0,0,0,.08) !important; 
+    }
+    .btn-primary { background: #4e73df; border: none; }
+    .btn-primary:hover { background: #2e59d9; }
+    .input-group-text { border-right: none; }
+    .form-control:focus { box-shadow: none; border-color: #ffc107; }
+</style>
+{% endblock %}

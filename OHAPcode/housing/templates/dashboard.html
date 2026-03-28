@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - OHAP</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8f9fa; color: #333; margin: 0; display: flex; }
+        
+        .sidebar { 
+            width: 260px; 
+            background: #212529; 
+            color: white; 
+            height: 100vh; 
+            padding: 30px 20px; 
+            box-sizing: border-box; 
+            position: fixed;
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar h2 { color: #ffc107; font-weight: 700; font-size: 1.4rem; margin-bottom: 2rem; letter-spacing: 1px; }
+        .user-info { background: #2c3034; padding: 15px; border-radius: 10px; margin-bottom: 2rem; }
+        
+        .nav-link { 
+            color: #adb5bd; 
+            padding: 12px 15px; 
+            border-radius: 8px; 
+            margin-bottom: 8px; 
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+        }
+        .nav-link i { width: 20px; margin-right: 10px; }
+        .nav-link:hover { background: #343a40; color: #ffc107; }
+        .nav-link.active { background: #ffc107; color: #212529; font-weight: 600; }
+        
+        .main-content { margin-left: 260px; padding: 40px; width: calc(100% - 260px); }
+        
+        .stat-card { 
+            background: white; 
+            border: none; 
+            border-radius: 15px; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05); 
+            transition: 0.3s;
+            border-bottom: 4px solid #dee2e6;
+        }
+        .stat-card:hover { transform: translateY(-5px); }
+        .card-points { border-bottom-color: #0d6efd; }
+        .card-year { border-bottom-color: #6610f2; }
+        .card-appeals { border-bottom-color: #dc3545; }
+        
+        .status-banner { 
+            border-radius: 15px; 
+            padding: 25px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between;
+            margin-top: 2rem;
+        }
+        .banner-locked { background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%); border: 1px solid #90caf9; color: #0d47a1; }
+        .banner-open { background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%); border: 1px solid #ffcc80; color: #e65100; }
+
+        .logout-btn { 
+            margin-top: auto;
+            background: #dc3545; 
+            color: white; 
+            border: none; 
+            padding: 12px; 
+            border-radius: 8px; 
+            font-weight: 600;
+            width: 100%;
+        }
+        .notice-card { background: white; border-radius: 15px; padding: 25px; border-left: 5px solid #ffc107; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h2><i class="fas fa-hotel me-2"></i>OHAP Portal</h2>
+    
+    <div class="user-info text-center">
+        <div class="mb-2"><i class="fas fa-user-circle fa-2x text-warning"></i></div>
+        <small class="text-secondary d-block">Welcome,</small>
+        <span class="fw-bold">{{ student.user.username }}</span>
+    </div>
+
+    <nav>
+        <a href="{% url 'dashboard' %}" class="nav-link active">
+            <i class="fas fa-th-large"></i> Dashboard
+        </a>
+        <a href="{% url 'activity_list' %}" class="nav-link">
+            <i class="fas fa-star"></i> Merit Activities
+        </a>
+        <a href="{% url 'hostel_list' %}" class="nav-link">
+            <i class="fas fa-door-open"></i> Hostel Application
+        </a>
+        <a href="{% url 'appeal_create' %}" class="nav-link">
+            <i class="fas fa-exclamation-circle"></i> Appeal Center
+        </a>
+    </nav>
+    
+    <form action="{% url 'logout' %}" method="post">
+        {% csrf_token %}
+        <button type="submit" class="logout-btn">
+            <i class="fas fa-sign-out-alt me-2"></i>Logout
+        </button>
+    </form>
+</div>
+
+<div class="main-content">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+            <h1 class="fw-bold mb-0">Student Dashboard</h1>
+            <p class="text-muted">Monitor your merit points and housing status.</p>
+        </div>
+        <div class="text-end">
+            <span class="badge bg-dark px-3 py-2">Cycle: 2025/2026</span>
+        </div>
+    </div>
+    
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card stat-card card-points p-3 text-center">
+                <div class="text-muted small fw-bold">TOTAL POINTS</div>
+                <div class="display-6 fw-bold text-primary my-2">{{ student.total_points }}</div>
+                <div class="progress" style="height: 6px;">
+                    <div class="progress-bar" style="width: 70%"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stat-card card-year p-3 text-center">
+                <div class="text-muted small fw-bold">ACADEMIC YEAR</div>
+                <div class="display-6 fw-bold text-dark my-2">Y{{ student.year }}</div>
+                <div class="small text-secondary">Undergraduate</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stat-card card-appeals p-3 text-center">
+                <div class="text-muted small fw-bold">PENDING APPEALS</div>
+                <div class="display-6 fw-bold text-danger my-2">{{ appeal_count }}</div>
+                <div class="small text-secondary">Active requests</div>
+            </div>
+        </div>
+    </div>
+
+    {% if student.is_housing_locked %}
+    <div class="status-banner banner-locked shadow-sm">
+        <div class="d-flex align-items-center">
+            <i class="fas fa-check-circle fa-3x me-4 text-primary"></i>
+            <div>
+                <h4 class="fw-bold mb-1">Application Confirmed</h4>
+                <p class="mb-0">Successfully allocated: <strong>{{ student.pending_hostel.name }}</strong>. Your status is now locked.</p>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="status-banner banner-open shadow-sm">
+        <div class="d-flex align-items-center">
+            <i class="fas fa-unlock-alt fa-3x me-4 text-warning"></i>
+            <div>
+                <h4 class="fw-bold mb-1">Application Period Open</h4>
+                <p class="mb-0 text-dark opacity-75">You haven't confirmed a room. Complete activities to increase your points!</p>
+            </div>
+        </div>
+        <a href="{% url 'hostel_list' %}" class="btn btn-warning btn-lg fw-bold px-4 shadow-sm">Apply Now</a>
+    </div>
+    {% endif %}
+
+    <div class="notice-card mt-5 shadow-sm">
+        <h5 class="fw-bold mb-3"><i class="fas fa-bullhorn me-2 text-warning"></i>System Notices</h5>
+        <div class="list-group list-group-flush">
+            <div class="list-group-item bg-transparent px-0 border-0 mb-2">
+                <i class="fas fa-calendar-alt text-secondary me-2"></i>
+                All merit points will be audited on <span class="badge bg-light text-dark">September 1st</span>.
+            </div>
+            <div class="list-group-item bg-transparent px-0 border-0">
+                <i class="fas fa-info-circle text-secondary me-2"></i>
+                Final-year students (Year 4) will have their accounts deactivated after the cycle ends.
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
